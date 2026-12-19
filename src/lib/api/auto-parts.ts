@@ -3,6 +3,7 @@ import type {
   AutoPart,
   ApiListResponse,
   ApiItemResponse,
+  EstadoPrecio,
   PaginationMeta,
   PrecioSugerido,
   ReprecioMasivoPreviewItem,
@@ -18,6 +19,7 @@ export async function getAutoParts(params?: {
   // OR-ILIKE contra nombre, descripción, código interno, categoría y subcategoría.
   q?: string;
   stockBajo?: boolean;
+  estadoPrecio?: EstadoPrecio;
 }): Promise<{ data: AutoPart[]; meta: PaginationMeta }> {
   const url = new URL(`${BASE_URL}/api/auto-parts`);
   if (params?.page) url.searchParams.set('page', String(params.page));
@@ -25,8 +27,11 @@ export async function getAutoParts(params?: {
   if (params?.subcategoriaId) url.searchParams.set('subcategoriaId', params.subcategoriaId);
   if (params?.q) url.searchParams.set('q', params.q);
   if (params?.stockBajo) url.searchParams.set('stockBajo', 'true');
+  if (params?.estadoPrecio) url.searchParams.set('estadoPrecio', params.estadoPrecio);
 
   const res = await apiFetch(url.toString(), { next: { revalidate: 60 } });
+  // El 400 de estadoPrecio inválido trae el motivo — se propaga en vez de ocultarlo.
+  if (res.status === 400) throw await autoPartError(res, 'Error al obtener repuestos.');
   if (!res.ok) throw new Error('Error al obtener repuestos');
   const body: ApiListResponse<AutoPart> = await res.json();
   return body;
@@ -62,9 +67,10 @@ export async function updateAutoPart(
 }
 
 /**
- * El usuario dispara esta llamada al abrir el modal de edición — `no-store`
- * mismo criterio que getTasaEfectiva: el costo/margen/K pueden haber
- * cambiado desde el último revalidate y es una decisión puntual de edición.
+ * La piden la ficha y el modal de edición — `no-store`, mismo criterio que
+ * getTasaEfectiva: costo/margen/K/comisión pueden haber cambiado desde el
+ * último revalidate, y el desglose tiene que reflejar el precio recién editado
+ * o la referencia de proveedor recién tocada sin esperar 60 s.
  */
 export async function getPrecioSugerido(id: number): Promise<PrecioSugerido> {
   const res = await apiFetch(`${BASE_URL}/api/auto-parts/${id}/precio-sugerido`, {

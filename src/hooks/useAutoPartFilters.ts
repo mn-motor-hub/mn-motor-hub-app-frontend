@@ -8,9 +8,12 @@ export interface AutoPartFilters {
   subcategoriaId: string;
   q: string;
   stockBajo: boolean;
+  // '' = sin filtro. Es string y no EstadoPrecio: viene crudo de la URL y la
+  // validación (400 del backend, o isEstadoPrecio en la page) vive en otro lado.
+  estadoPrecio: string;
 }
 
-const KEYS = ['categoriaId', 'subcategoriaId', 'q', 'stockBajo'] as const;
+const KEYS = ['categoriaId', 'subcategoriaId', 'q', 'stockBajo', 'estadoPrecio'] as const;
 
 /**
  * Wrapper fino sobre useUrlFilters para /inventario. La lógica de URL vive en el
@@ -28,6 +31,7 @@ export function useAutoPartFilters() {
       subcategoriaId: raw.subcategoriaId,
       q: raw.q,
       stockBajo: raw.stockBajo === 'true',
+      estadoPrecio: raw.estadoPrecio,
     }),
     [raw],
   );
@@ -39,6 +43,7 @@ export function useAutoPartFilters() {
         ...(next.subcategoriaId !== undefined ? { subcategoriaId: next.subcategoriaId } : {}),
         ...(next.q !== undefined ? { q: next.q } : {}),
         ...(next.stockBajo !== undefined ? { stockBajo: next.stockBajo ? 'true' : '' } : {}),
+        ...(next.estadoPrecio !== undefined ? { estadoPrecio: next.estadoPrecio } : {}),
       });
     },
     [apply],

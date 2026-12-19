@@ -33,6 +33,15 @@ export interface SupplierRef {
   updatedAt: string;
 }
 
+/** Estado del precio de venta frente al sugerido — lo calcula el backend. */
+export type EstadoPrecio =
+  | 'sin_costo'
+  | 'sin_precio'
+  | 'al_dia'
+  | 'no_cubre_ml'
+  | 'no_cubre_k'
+  | 'no_cubre_margen';
+
 export interface AutoPart {
   id: number;
   codigoInterno: string;
@@ -52,13 +61,27 @@ export interface AutoPart {
   updatedAt: string;
   subcategoria?: Subcategoria;
   supplierRefs?: SupplierRef[];
+  // Solo vienen en GET /api/auto-parts (listado). No traen costo a propósito.
+  estadoPrecio?: EstadoPrecio;
+  // null cuando estadoPrecio es 'sin_costo'.
+  precioSugeridoUsd?: number | null;
+}
+
+/** Montos que componen el precio sugerido. Su suma es exactamente precioSugeridoUsd. */
+export interface PrecioDesglose {
+  costo: number;
+  ganancia: number;
+  ajusteK: number;
+  comisionMl: number;
+  redondeo: number;
 }
 
 /**
  * GET /api/auto-parts/:id/precio-sugerido — de solo lectura, nunca escribe
- * precio_venta. costoUsd sale del supplier_ref activo del repuesto; si no hay
- * uno con precio_compra, precioSugeridoUsd y desviacionPct vienen en null
- * (margenAplicado/kAplicado igual se resuelven desde configuraciones).
+ * precio_venta. Sin costo usable (sin supplier_ref activo o precio_compra
+ * null / <= 0) el backend responde estadoPrecio 'sin_costo' y deja en null
+ * precioSugeridoUsd, desviacionPct, costoUsd, desglose y faltanteUsd;
+ * margenAplicado, kAplicado y comisionMlPct igual vienen.
  */
 export interface PrecioSugerido {
   precioSugeridoUsd: number | null;
@@ -68,6 +91,12 @@ export interface PrecioSugerido {
   desviacionPct: number | null;
   margenAplicado: number;
   kAplicado: number;
+  costoUsd: number | null;
+  comisionMlPct: number;
+  desglose: PrecioDesglose | null;
+  estadoPrecio: EstadoPrecio;
+  // 0 cuando al_dia; con sin_precio es el sugerido completo.
+  faltanteUsd: number | null;
 }
 
 export interface PaginationMeta {

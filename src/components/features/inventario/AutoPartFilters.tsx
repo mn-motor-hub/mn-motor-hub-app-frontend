@@ -3,6 +3,7 @@
 import { Search, X } from 'lucide-react';
 import { Button } from '@mn/design-system/ui';
 import { useAutoPartFilters } from '@/hooks/useAutoPartFilters';
+import { ESTADOS_PRECIO, estadoPrecioLabel } from '@/lib/utils/precio-estado';
 import type { Categoria, Subcategoria } from '@/types';
 import styles from './AutoPartFilters.module.css';
 
@@ -16,7 +17,11 @@ export function AutoPartFilters({ categorias, subcategorias, rightSlot }: AutoPa
   const { filters, applyFilters, clearFilters } = useAutoPartFilters();
 
   const hasActiveFilters =
-    filters.categoriaId || filters.subcategoriaId || filters.q || filters.stockBajo;
+    filters.categoriaId ||
+    filters.subcategoriaId ||
+    filters.q ||
+    filters.stockBajo ||
+    filters.estadoPrecio;
 
   const subcategoriasDeCategoria = filters.categoriaId
     ? subcategorias.filter((s) => s.categoriaId === filters.categoriaId)
@@ -82,6 +87,20 @@ export function AutoPartFilters({ categorias, subcategorias, rightSlot }: AutoPa
             {subcategoriasDeCategoria.map((sub) => (
               <option key={sub.id} value={sub.id}>
                 {sub.nombre}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={styles.select}
+            value={filters.estadoPrecio}
+            onChange={(e) => applyFilters({ estadoPrecio: e.target.value })}
+            aria-label="Estado del precio"
+          >
+            <option value="">Todos los precios</option>
+            {ESTADOS_PRECIO.map((estado) => (
+              <option key={estado} value={estado}>
+                {estadoPrecioLabel(estado)}
               </option>
             ))}
           </select>

@@ -4,14 +4,22 @@ import { Badge } from '@mn/design-system/ui';
 import { SupplierRefList } from '@/components/features/proveedores/SupplierRefList';
 import { EditAutoPartButton } from '@/components/features/inventario/EditAutoPartButton';
 import { AutoPartImagesSection } from '@/components/features/inventario/images/AutoPartImagesSection';
-import { getAutoPart } from '@/lib/api/auto-parts';
+import { PrecioDesglose } from '@/components/features/inventario/PrecioDesglose';
+import { getAutoPart, getPrecioSugerido } from '@/lib/api/auto-parts';
 import { getAutoPartImages } from '@/lib/api/auto-part-images';
 import { getCategorias } from '@/lib/api/categorias';
 import { listSubcategorias } from '@/lib/api/subcategorias';
 import { getSupplierRefs } from '@/lib/api/supplier-refs';
 import { formatCurrencyUsd, formatDate } from '@/lib/utils/format';
 import { withFallback } from '@/lib/utils/with-fallback';
-import type { AutoPart, AutoPartImage, Categoria, Subcategoria, SupplierRef } from '@/types';
+import type {
+  AutoPart,
+  AutoPartImage,
+  Categoria,
+  PrecioSugerido,
+  Subcategoria,
+  SupplierRef,
+} from '@/types';
 import styles from './detail.module.css';
 
 interface PageProps {
@@ -24,7 +32,7 @@ export default async function AutoPartDetailPage({ params }: PageProps) {
 
   if (isNaN(numId)) notFound();
 
-  const [part, categorias, subcategorias, supplierRefs, imagenes] = await Promise.all([
+  const [part, categorias, subcategorias, supplierRefs, imagenes, precio] = await Promise.all([
     withFallback<AutoPart | null>(getAutoPart(numId), null),
     withFallback<Categoria[]>(getCategorias(), []),
     withFallback<Subcategoria[]>(listSubcategorias(), []),
@@ -33,6 +41,9 @@ export default async function AutoPartDetailPage({ params }: PageProps) {
     withFallback<SupplierRef[]>(getSupplierRefs(numId), []),
     // Sin cache: cada masterUrl es una URL firmada que vence a los 300 s.
     withFallback<AutoPartImage[]>(getAutoPartImages(numId), []),
+    // Si falla (p. ej. 500 por una clave de configuración inválida) la ficha se
+    // sigue mostrando y la sección del desglose avisa que no pudo cargarse.
+    withFallback<PrecioSugerido | null>(getPrecioSugerido(numId), null),
   ]);
   if (!part) notFound();
 
@@ -112,6 +123,11 @@ export default async function AutoPartDetailPage({ params }: PageProps) {
             </div>
           </section>
         </div>
+
+        <section className={styles.card}>
+          <h2 className={styles.sectionTitle}>Cómo se compone el precio</h2>
+          <PrecioDesglose precio={precio} />
+        </section>
 
         <section className={styles.card}>
           <div className={styles.sectionHeader}>

@@ -238,7 +238,8 @@ export function EditAutoPartButton({ part, categorias, subcategorias }: EditAuto
                     <span className={styles.precioSugeridoText}>
                       Sugerido: <strong>{formatCurrencyUsd(precioSugerido.precioSugeridoUsd)}</strong>{' '}
                       <span className={styles.precioSugeridoDetail}>
-                        (margen {precioSugerido.margenAplicado}% · K {precioSugerido.kAplicado})
+                        (margen {precioSugerido.margenAplicado}% · K {precioSugerido.kAplicado} · ML{' '}
+                        {precioSugerido.comisionMlPct}%)
                       </span>
                       {precioSugerido.desviacionPct != null && (
                         <span className={styles.precioSugeridoDetail}>
@@ -265,7 +266,8 @@ export function EditAutoPartButton({ part, categorias, subcategorias }: EditAuto
                   </div>
                 ) : (
                   <p className={styles.precioSugeridoHint}>
-                    Sin proveedor activo con precio de costo — no se puede sugerir un precio.
+                    Sin proveedor activo con precio de compra mayor a cero — no se puede sugerir un
+                    precio.
                   </p>
                 )}
               </>

@@ -1,0 +1,143 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.notice {
+  font-size: var(--text-sm);
+  color: var(--color-on-surface-variant);
+  line-height: 1.5;
+}
+
+/* Resumen: apilado en mobile, en fila desde 768px */
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+}
+
+.summaryItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.summaryLabel {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-on-surface-variant);
+}
+
+.summaryValue {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-on-surface);
+  text-align: right;
+}
+
+/* Filas: concepto a la izquierda; monto y acumulado a la derecha, sin scroll horizontal */
+.rows {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-low);
+}
+
+.rowsHeader,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  min-width: 0;
+}
+
+.rowsHeader {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+
+.row {
+  border-top: 1px solid var(--color-outline-variant);
+  font-size: var(--text-sm);
+  color: var(--color-on-surface);
+}
+
+.concept {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--color-on-surface-variant);
+}
+
+.amounts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.amounts > span {
+  min-width: 64px;
+}
+
+.amount {
+  font-weight: 600;
+}
+
+.accumulated {
+  color: var(--color-on-surface-variant);
+}
+
+.total {
+  background-color: var(--color-surface-container);
+  font-weight: 700;
+}
+
+.total .amount {
+  color: var(--color-primary-dim);
+}
+
+@media (min-width: 768px) {
+  .summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-xl);
+  }
+
+  .summaryItem {
+    justify-content: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .amounts > span {
+    min-width: 96px;
+  }
+}

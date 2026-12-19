@@ -7,6 +7,7 @@ import { AutoPartFilters } from '@/components/features/inventario/AutoPartFilter
 import { getAutoParts } from '@/lib/api/auto-parts';
 import { getCategorias } from '@/lib/api/categorias';
 import { listSubcategorias } from '@/lib/api/subcategorias';
+import { isEstadoPrecio } from '@/lib/utils/precio-estado';
 import type { AutoPart, Categoria, Subcategoria } from '@/types';
 import styles from './inventario.module.css';
 import { withFallback } from '@/lib/utils/with-fallback';
@@ -18,6 +19,7 @@ interface PageProps {
     subcategoriaId?: string;
     q?: string;
     stockBajo?: string;
+    estadoPrecio?: string;
   }>;
 }
 
@@ -42,6 +44,9 @@ export default async function InventarioPage({ searchParams }: PageProps) {
     subcategoriaId: params.subcategoriaId || undefined,
     q: params.q || undefined,
     stockBajo: params.stockBajo === 'true' || undefined,
+    // Un valor que no es un estado (URL editada a mano) se ignora: mandarlo
+    // haría que el backend responda 400 y se llevaría puesta toda la página.
+    estadoPrecio: isEstadoPrecio(params.estadoPrecio) ? params.estadoPrecio : undefined,
   });
 
   const categoriaIdFiltro = !params.subcategoriaId ? params.categoriaId : undefined;
@@ -112,6 +117,7 @@ function PaginationControls({
     if (searchParams.subcategoriaId) p.set('subcategoriaId', searchParams.subcategoriaId);
     if (searchParams.q) p.set('q', searchParams.q);
     if (searchParams.stockBajo) p.set('stockBajo', searchParams.stockBajo);
+    if (searchParams.estadoPrecio) p.set('estadoPrecio', searchParams.estadoPrecio);
     p.set('page', String(page));
     return `/inventario?${p.toString()}`;
   }

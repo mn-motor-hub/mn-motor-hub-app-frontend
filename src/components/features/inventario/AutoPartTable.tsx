@@ -12,6 +12,7 @@ import { Eye } from 'lucide-react';
 import { Badge, Table, Tbody, Td, Th, Thead, Tr } from '@mn/design-system/ui';
 import { formatCurrencyUsd } from '@/lib/utils/format';
 import type { AutoPart, Categoria } from '@/types';
+import { PrecioEstadoBadge } from './PrecioEstadoBadge';
 import styles from './AutoPartTable.module.css';
 
 const columnHelper = createColumnHelper<AutoPart>();
@@ -51,6 +52,13 @@ function buildColumns(categorias: Categoria[]) {
       cell: (info) => {
         const val = info.getValue();
         return val != null ? formatCurrencyUsd(Number(val)) : <span className={styles.muted}>—</span>;
+      },
+    }),
+    columnHelper.accessor('estadoPrecio', {
+      header: 'Estado del precio',
+      cell: (info) => {
+        const estado = info.getValue();
+        return estado ? <PrecioEstadoBadge estado={estado} /> : <span className={styles.muted}>—</span>;
       },
     }),
     columnHelper.accessor('stockActual', {
